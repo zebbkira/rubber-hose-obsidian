@@ -1,0 +1,318 @@
+/* ==========================================================================
+   Rubber Hose UI Companion Plugin Styles (v0.2.0)
+   - Animated canvas layers (Pen Caret, Widget Pops, Toaster Notice, Film)
+   - Interactive Full-Troupe Playground Modal
+   - Optional Fallback Skin (only applies when standalone "Rubber Hose" theme is NOT active)
+   ========================================================================== */
+
+:root {
+  --rh-p-ink: #251d16;
+  --rh-p-paper: #ecd7ac;
+  --rh-p-paper-deep: #e1c794;
+  --rh-p-cream: #fbe7c0;
+  --rh-p-cream-hi: #fff3d6;
+  --rh-p-mute: #6f5a40;
+  --rh-p-blue: #7d9fae;
+  --rh-p-red: #e4472c;
+  --rh-p-yellow: #ffd052;
+  --rh-p-shadow: rgba(37, 29, 22, 0.24);
+  --rh-p-hand: "Hose Hand", "Patrick Hand", "LXGW WenKai", "Kaiti SC", "KaiTi", "PingFang SC", "Microsoft YaHei", cursive, sans-serif;
+}
+
+/* ---------- Overlay Canvases ---------- */
+.rubber-hose-pen-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.rubber-hose-pop-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9997;
+}
+
+/* Living Tabs canvas sits above workspace headers (z<25) but cleanly BELOW modals/menus (z>=30) */
+.rubber-hose-tab-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 25;
+}
+
+/* ---------- Toaster Notification Character (corner or anchored near Copy button) ---------- */
+.rubber-hose-toaster-wrap {
+  position: fixed;
+  right: 16px;
+  bottom: 42px;
+  width: 164px;
+  height: 115px;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+.rubber-hose-toaster-wrap.is-active {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.rubber-hose-toaster-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- Reading Progress Thermometer (dynamically positioned inside active note pane) ---------- */
+.rubber-hose-thermo-wrap {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 160px;
+  height: 112px;
+  pointer-events: none;
+  z-index: 9996;
+  transition: transform 0.2s ease;
+}
+
+.rubber-hose-thermo-wrap.is-visible {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.rubber-hose-thermo-wrap.is-visible:hover {
+  transform: translateY(-3px);
+}
+
+.rubber-hose-thermo-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- Optional 12fps Vintage Film Layer ---------- */
+.rubber-hose-film-layer > * {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9990;
+}
+
+.rubber-hose-film-layer .rh-film-grain {
+  inset: -220px;
+  width: auto;
+  height: auto;
+  mix-blend-mode: multiply;
+  opacity: 0.42;
+}
+
+.rubber-hose-film-layer .rh-film-dust {
+  mix-blend-mode: multiply;
+}
+
+.rubber-hose-film-layer .rh-film-flick {
+  background: #1c0f05;
+  opacity: 0;
+}
+
+/* ==========================================================================
+   Fallback Vintage Skin (only when user is NOT using standalone Rubber Hose theme)
+   ========================================================================== */
+body.rubber-hose-theme {
+  --background-primary: var(--rh-p-paper);
+  --background-primary-alt: var(--rh-p-cream);
+  --background-secondary: var(--rh-p-paper-deep);
+  --background-secondary-alt: #d5b77e;
+  --text-normal: var(--rh-p-ink);
+  --text-muted: var(--rh-p-mute);
+  --caret-color: var(--rh-p-red);
+}
+
+body.rubber-hose-theme.rubber-hose-paper .workspace-leaf-content,
+body.rubber-hose-theme.rubber-hose-paper .view-content {
+  background-color: var(--rh-p-paper);
+  background-image: var(--rh-plugin-paper-img);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+body.rubber-hose-theme input[type="text"],
+body.rubber-hose-theme input[type="search"],
+body.rubber-hose-theme input.prompt-input,
+body.rubber-hose-theme textarea {
+  background-color: var(--rh-p-cream) !important;
+  color: var(--rh-p-ink) !important;
+  border: 2.5px solid var(--rh-p-ink) !important;
+  border-radius: 14px !important;
+  box-shadow:
+    inset 0 0 0 3px var(--rh-p-blue),
+    inset 0 0 0 4.5px var(--rh-p-ink),
+    0 3px 0 var(--rh-p-shadow) !important;
+  caret-color: var(--rh-p-red);
+}
+
+body.rubber-hose-theme input[type="text"]:focus,
+body.rubber-hose-theme input[type="search"]:focus,
+body.rubber-hose-theme input.prompt-input:focus,
+body.rubber-hose-theme textarea:focus {
+  box-shadow:
+    inset 0 0 0 3px var(--rh-p-red),
+    inset 0 0 0 4.5px var(--rh-p-ink),
+    0 3px 0 var(--rh-p-shadow) !important;
+}
+
+/* ==========================================================================
+   Full-Troupe Playground Modal
+   ========================================================================== */
+.rh-playground-modal {
+  background: var(--rh-p-paper) !important;
+  color: var(--rh-p-ink) !important;
+  border: 3px solid var(--rh-p-ink) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 8px 0 rgba(37, 29, 22, 0.28) !important;
+  padding: 24px 28px !important;
+  max-width: 560px !important;
+  overflow: visible !important;
+}
+
+.rh-playground-modal .modal-content {
+  overflow: visible !important;
+}
+
+.rh-pg-title {
+  margin: 0 0 8px;
+  text-align: center;
+  font: 700 26px/1.15 var(--rh-p-hand);
+  color: var(--rh-p-ink);
+}
+
+.rh-pg-title span {
+  display: inline-block;
+  padding: 0 6px 2px;
+  border-bottom: 3px solid var(--rh-p-ink);
+  border-radius: 0 0 40% 60% / 0 0 4px 2px;
+}
+
+.rh-pg-sub {
+  margin: 8px 0 18px;
+  text-align: center;
+  color: var(--rh-p-mute);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.rh-pg-stage {
+  padding-top: 52px;
+  padding-bottom: 6px;
+  display: flex;
+  justify-content: center;
+}
+
+.rh-pg-input {
+  width: 100%;
+  max-width: 440px;
+  height: 54px !important;
+  padding: 0 18px 2px !important;
+  border: 3px solid var(--rh-p-ink) !important;
+  border-radius: 16px !important;
+  background: var(--rh-p-cream) !important;
+  color: var(--rh-p-ink) !important;
+  box-shadow:
+    inset 0 0 0 4px var(--rh-p-blue),
+    inset 0 0 0 6px var(--rh-p-ink),
+    0 4px 0 rgba(37, 29, 22, 0.22) !important;
+  font: 400 22px/1 var(--rh-p-hand) !important;
+  outline: none !important;
+  caret-color: var(--rh-p-red) !important;
+}
+
+.rh-pg-input:focus {
+  box-shadow:
+    inset 0 0 0 4px var(--rh-p-red),
+    inset 0 0 0 6px var(--rh-p-ink),
+    0 4px 0 rgba(37, 29, 22, 0.22) !important;
+}
+
+.rh-pg-said {
+  margin: 10px 0 18px;
+  min-height: 1.8em;
+  text-align: center;
+  font: 400 18px/1.3 var(--rh-p-hand);
+  color: var(--rh-p-ink);
+}
+
+.rh-pg-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.rh-pg-ctrl-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--rh-p-cream);
+  border: 2.5px solid var(--rh-p-ink);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--rh-p-shadow);
+  font-size: 14px;
+  color: var(--rh-p-ink);
+}
+
+.rh-pg-ctrl-wide {
+  grid-column: 1 / -1;
+}
+
+.rh-pg-ctrl-wide input[type="range"] {
+  flex: 1;
+  max-width: 240px;
+}
+
+.rh-pg-cb-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin: 0;
+}
+
+.rh-pg-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.rh-pill {
+  padding: 7px 16px 8px;
+  font-size: 14px;
+  background: var(--rh-p-cream);
+  color: var(--rh-p-ink);
+  border: 2.5px solid var(--rh-p-ink);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--rh-p-shadow);
+  cursor: pointer;
+}
+
+.rh-pill:hover {
+  background: var(--rh-p-cream-hi);
+}
+
+.rh-pill:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--rh-p-shadow);
+}

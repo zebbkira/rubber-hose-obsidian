@@ -1,0 +1,19 @@
+{
+  "name": "rubber-hose-obsidian",
+  "version": "1.0.0",
+  "description": "1930s rubber-hose cartoon companion plugin for Obsidian",
+  "main": "main.js",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --outfile=main.js --platform=browser --target=es2020 --format=cjs --external:obsidian --external:@codemirror/state --external:@codemirror/view --external:@codemirror/language",
+    "dev": "npm run build -- --sourcemap",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.36.5",
+    "@types/node": "^22.13.10",
+    "esbuild": "^0.25.0",
+    "obsidian": "^1.8.10",
+    "typescript": "^5.8.2"
+  }
+}
