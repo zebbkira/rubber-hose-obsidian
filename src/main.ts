@@ -73,6 +73,7 @@ export default class RubberHosePlugin extends Plugin {
 
     const overlay = this.penOverlay;
     const widgetPopOverlay = this.widgetPopOverlay;
+    const getSettings = () => this.settings;
     const cmPenPlugin = ViewPlugin.fromClass(
       class {
         private view: EditorView;
@@ -151,22 +152,15 @@ export default class RubberHosePlugin extends Plugin {
             return;
           }
 
-          overlay.updateFromEditor(
-            {
-              x: coords.left,
-              y: coords.bottom - Math.min(3, (coords.bottom - coords.top) * 0.1),
-            },
-            typed
-          );
-
-          // Selection Trombone: reacts live as the user selects text in Live Preview!
-          if (sel.empty || typed) {
-            widgetPopOverlay.clearSelectionTrombone('editor');
-          } else {
+          // Selection Trombone: when highlighting text in Live Preview, let the Trombone
+          // take center stage and have the Fountain Pen step aside until selection clears!
+          if (!sel.empty && !typed) {
             const selectedText = this.view.state.sliceDoc(sel.from, sel.to);
             const nonSpace = selectedText.replace(/\s+/g, '').length;
             const charCount = nonSpace > 0 ? nonSpace : selectedText.replace(/[\r\n]/g, '').length;
-            if (charCount >= 1) {
+            if (charCount >= 1 && getSettings().enableSelectionTrombone) {
+              overlay.updateFromEditor(null, false);
+
               const fromLine = this.view.state.doc.lineAt(sel.from).number;
               const toLine = this.view.state.doc.lineAt(sel.to).number;
               const lineCount = Math.max(1, toLine - fromLine + 1);
@@ -197,10 +191,18 @@ export default class RubberHosePlugin extends Plugin {
                 lineCount,
                 'editor'
               );
-            } else {
-              widgetPopOverlay.clearSelectionTrombone('editor');
+              return;
             }
           }
+
+          widgetPopOverlay.clearSelectionTrombone('editor');
+          overlay.updateFromEditor(
+            {
+              x: coords.left,
+              y: coords.bottom - Math.min(3, (coords.bottom - coords.top) * 0.1),
+            },
+            typed
+          );
         }
 
         destroy(): void {
