@@ -74,7 +74,7 @@ All three are live in the hero showcase above:
 
 ### Method 2: Manual Installation
 1. Download `main.js`, `manifest.json`, and `styles.css` from the latest [GitHub Release](https://github.com/zebbkira/rubber-hose-obsidian/releases).
-2. Place them in `<YourVault>/.obsidian/plugins/rubber-hose-obsidian/`.
+2. Place them in `<YourVault>/.obsidian/plugins/rubber-hose-ui/`.
 3. Reload Obsidian and enable **Rubber Hose UI** in **Settings → Community Plugins**.
 
 ---

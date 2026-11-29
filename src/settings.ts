@@ -61,8 +61,6 @@ export class RubberHoseSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
-    containerEl.createEl('h2', { text: 'Rubber Hose UI v0.3 · 1930s 卡通动效套装' });
-
     const isRubberHoseTheme = this.plugin.isStandaloneThemeActive();
     new Setting(containerEl)
       .setName('打开全员卡通体验台 (Playground)')
@@ -78,7 +76,7 @@ export class RubberHoseSettingTab extends PluginSettingTab {
           .onClick(() => this.plugin.openPlayground())
       );
 
-    containerEl.createEl('h3', { text: '1. 钢笔光标特效 (Fountain Pen)' });
+    new Setting(containerEl).setName('1. 钢笔光标特效 (Fountain Pen)').setHeading();
 
     new Setting(containerEl)
       .setName('启用钢笔光标特效')
@@ -144,7 +142,7 @@ export class RubberHoseSettingTab extends PluginSettingTab {
           })
       );
 
-    containerEl.createEl('h3', { text: '2. 真实 Markdown 日常互动特效' });
+    new Setting(containerEl).setName('2. 真实 Markdown 日常互动特效').setHeading();
 
     new Setting(containerEl)
       .setName('任务列表复选框 · 自己打勾 (SPLAT!)')
@@ -263,7 +261,7 @@ export class RubberHoseSettingTab extends PluginSettingTab {
         })
       );
 
-    containerEl.createEl('h3', { text: '3. 电影覆层与备用皮肤' });
+    new Setting(containerEl).setName('3. 电影覆层与备用皮肤').setHeading();
 
     new Setting(containerEl)
       .setName('老电影动态胶片颗粒与划痕 (12fps)')

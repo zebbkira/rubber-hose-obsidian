@@ -78,7 +78,7 @@
 
 ### 方式二：手动安装
 1. 前往本仓库 [Releases 页面](https://github.com/zebbkira/rubber-hose-obsidian/releases) 下载最新版本的 `main.js`、`manifest.json`、`styles.css`。
-2. 放入你的笔记库目录 `<你的Vault>/.obsidian/plugins/rubber-hose-obsidian/`。
+2. 放入你的笔记库目录 `<你的Vault>/.obsidian/plugins/rubber-hose-ui/`。
 3. 重新加载 Obsidian，在 **设置 → 第三方插件** 中开启 **Rubber Hose UI**。
 
 ---
