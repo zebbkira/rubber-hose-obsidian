@@ -19,6 +19,17 @@
   --rh-p-hand: "Hose Hand", "Patrick Hand", "LXGW WenKai", "Kaiti SC", "KaiTi", "PingFang SC", "Microsoft YaHei", cursive, sans-serif;
 }
 
+/* ---------- Hidden Mirror Div for Native Input Caret Measurement ---------- */
+.rubber-hose-caret-mirror {
+  position: fixed;
+  top: -9999px;
+  left: -9999px;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style;
+}
+
 /* ---------- Overlay Canvases ---------- */
 .rubber-hose-pen-canvas {
   position: fixed;
@@ -150,14 +161,14 @@ body.rubber-hose-theme input[type="text"],
 body.rubber-hose-theme input[type="search"],
 body.rubber-hose-theme input.prompt-input,
 body.rubber-hose-theme textarea {
-  background-color: var(--rh-p-cream) !important;
-  color: var(--rh-p-ink) !important;
-  border: 2.5px solid var(--rh-p-ink) !important;
-  border-radius: 14px !important;
+  background-color: var(--rh-p-cream);
+  color: var(--rh-p-ink);
+  border: 2.5px solid var(--rh-p-ink);
+  border-radius: 14px;
   box-shadow:
     inset 0 0 0 3px var(--rh-p-blue),
     inset 0 0 0 4.5px var(--rh-p-ink),
-    0 3px 0 var(--rh-p-shadow) !important;
+    0 3px 0 var(--rh-p-shadow);
   caret-color: var(--rh-p-red);
 }
 
@@ -168,25 +179,25 @@ body.rubber-hose-theme textarea:focus {
   box-shadow:
     inset 0 0 0 3px var(--rh-p-red),
     inset 0 0 0 4.5px var(--rh-p-ink),
-    0 3px 0 var(--rh-p-shadow) !important;
+    0 3px 0 var(--rh-p-shadow);
 }
 
 /* ==========================================================================
    Full-Troupe Playground Modal
    ========================================================================== */
-.rh-playground-modal {
-  background: var(--rh-p-paper) !important;
-  color: var(--rh-p-ink) !important;
-  border: 3px solid var(--rh-p-ink) !important;
-  border-radius: 20px !important;
-  box-shadow: 0 8px 0 rgba(37, 29, 22, 0.28) !important;
-  padding: 24px 28px !important;
-  max-width: 560px !important;
-  overflow: visible !important;
+.modal.rh-playground-modal {
+  background: var(--rh-p-paper);
+  color: var(--rh-p-ink);
+  border: 3px solid var(--rh-p-ink);
+  border-radius: 20px;
+  box-shadow: 0 8px 0 rgba(37, 29, 22, 0.28);
+  padding: 24px 28px;
+  max-width: 560px;
+  overflow: visible;
 }
 
-.rh-playground-modal .modal-content {
-  overflow: visible !important;
+.modal.rh-playground-modal .modal-content {
+  overflow: visible;
 }
 
 .rh-pg-title {
@@ -218,29 +229,29 @@ body.rubber-hose-theme textarea:focus {
   justify-content: center;
 }
 
-.rh-pg-input {
+.modal.rh-playground-modal input.rh-pg-input {
   width: 100%;
   max-width: 440px;
-  height: 54px !important;
-  padding: 0 18px 2px !important;
-  border: 3px solid var(--rh-p-ink) !important;
-  border-radius: 16px !important;
-  background: var(--rh-p-cream) !important;
-  color: var(--rh-p-ink) !important;
+  height: 54px;
+  padding: 0 18px 2px;
+  border: 3px solid var(--rh-p-ink);
+  border-radius: 16px;
+  background: var(--rh-p-cream);
+  color: var(--rh-p-ink);
   box-shadow:
     inset 0 0 0 4px var(--rh-p-blue),
     inset 0 0 0 6px var(--rh-p-ink),
-    0 4px 0 rgba(37, 29, 22, 0.22) !important;
-  font: 400 22px/1 var(--rh-p-hand) !important;
-  outline: none !important;
-  caret-color: var(--rh-p-red) !important;
+    0 4px 0 rgba(37, 29, 22, 0.22);
+  font: 400 22px/1 var(--rh-p-hand);
+  outline: none;
+  caret-color: var(--rh-p-red);
 }
 
-.rh-pg-input:focus {
+.modal.rh-playground-modal input.rh-pg-input:focus {
   box-shadow:
     inset 0 0 0 4px var(--rh-p-red),
     inset 0 0 0 6px var(--rh-p-ink),
-    0 4px 0 rgba(37, 29, 22, 0.22) !important;
+    0 4px 0 rgba(37, 29, 22, 0.22);
 }
 
 .rh-pg-said {

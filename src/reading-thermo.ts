@@ -61,18 +61,15 @@ export class ReadingThermoOverlay {
   constructor(getSettings: () => RubberHoseSettings) {
     this.getSettings = getSettings;
 
-    this.wrap = document.createElement('div');
-    this.wrap.className = 'rubber-hose-thermo-wrap';
-    this.wrap.setAttribute('title', '阅读进度温度计 · 点击回到顶部');
+    this.wrap = document.body.createDiv({
+      cls: 'rubber-hose-thermo-wrap',
+      attr: { title: '阅读进度温度计 · 点击回到顶部' },
+    });
 
-    this.canvas = document.createElement('canvas');
-    this.canvas.className = 'rubber-hose-thermo-canvas';
+    this.canvas = this.wrap.createEl('canvas', { cls: 'rubber-hose-thermo-canvas' });
     const ctx = this.canvas.getContext('2d');
     if (!ctx) throw new Error('Rubber Hose UI: Failed to create thermometer canvas context');
     this.ctx = ctx;
-
-    this.wrap.appendChild(this.canvas);
-    document.body.appendChild(this.wrap);
 
     const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
     this.canvas.width = Math.round(W * dpr);
@@ -104,7 +101,7 @@ export class ReadingThermoOverlay {
     document.removeEventListener('scroll', this.boundScroll, true);
     window.removeEventListener('resize', this.boundResize);
     if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
+      window.cancelAnimationFrame(this.rafId);
       this.rafId = 0;
     }
     this.wrap.remove();
@@ -114,7 +111,7 @@ export class ReadingThermoOverlay {
     const s = this.getSettings();
     if (!s.enableReadingThermo) return;
     const el = e.target;
-    if (!(el instanceof HTMLElement)) return;
+    if (!(el instanceof Node) || !el.instanceOf(HTMLElement)) return;
 
     const isNoteScroller =
       el.classList.contains('cm-scroller') ||
@@ -164,8 +161,10 @@ export class ReadingThermoOverlay {
       window.innerHeight - DISPLAY_H - 12
     );
 
-    this.wrap.style.left = `${Math.round(left)}px`;
-    this.wrap.style.top = `${Math.round(top)}px`;
+    this.wrap.setCssStyles({
+      left: `${Math.round(left)}px`,
+      top: `${Math.round(top)}px`,
+    });
   }
 
   private clearCanvas(): void {
@@ -175,7 +174,7 @@ export class ReadingThermoOverlay {
   private ensureRunning(): void {
     if (!this.rafId) {
       this.lastMs = -1;
-      this.rafId = requestAnimationFrame((ms) => this.tick(ms));
+      this.rafId = window.requestAnimationFrame((ms) => this.tick(ms));
     }
   }
 
@@ -347,6 +346,6 @@ export class ReadingThermoOverlay {
 
     g.restore();
 
-    this.rafId = requestAnimationFrame((nextMs) => this.tick(nextMs));
+    this.rafId = window.requestAnimationFrame((nextMs) => this.tick(nextMs));
   }
 }

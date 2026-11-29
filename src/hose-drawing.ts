@@ -330,7 +330,7 @@ export function write(
 let rulerCtx: CanvasRenderingContext2D | null = null;
 function widthOf(s: string, size: number): number {
   if (!rulerCtx) {
-    rulerCtx = document.createElement('canvas').getContext('2d');
+    rulerCtx = createEl('canvas').getContext('2d');
   }
   if (!rulerCtx) return s.length * size * 0.6;
   rulerCtx.font = `700 ${size}px ${FACE}`;

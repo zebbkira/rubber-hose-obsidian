@@ -50,16 +50,10 @@ let mirrorDiv: HTMLDivElement | null = null;
 
 function getMirrorDiv(): HTMLDivElement {
   if (!mirrorDiv || !mirrorDiv.isConnected) {
-    mirrorDiv = document.createElement('div');
-    mirrorDiv.className = 'rubber-hose-caret-mirror';
-    mirrorDiv.setAttribute('aria-hidden', 'true');
-    mirrorDiv.style.position = 'fixed';
-    mirrorDiv.style.top = '-9999px';
-    mirrorDiv.style.left = '-9999px';
-    mirrorDiv.style.visibility = 'hidden';
-    mirrorDiv.style.pointerEvents = 'none';
-    mirrorDiv.style.contain = 'layout style';
-    document.body.appendChild(mirrorDiv);
+    mirrorDiv = document.body.createDiv({
+      cls: 'rubber-hose-caret-mirror',
+      attr: { 'aria-hidden': 'true' },
+    });
   }
   return mirrorDiv;
 }
@@ -73,10 +67,10 @@ export function destroyCaretMirror(): void {
 
 export function isTrackableNativeInput(el: Element | null): el is HTMLInputElement | HTMLTextAreaElement {
   if (!el) return false;
-  if (el instanceof HTMLTextAreaElement) {
+  if (el.instanceOf(HTMLTextAreaElement)) {
     return !el.disabled && !el.readOnly;
   }
-  if (el instanceof HTMLInputElement) {
+  if (el.instanceOf(HTMLInputElement)) {
     const type = (el.type || 'text').toLowerCase();
     return TRACKABLE_INPUT_TYPES.has(type) && !el.disabled && !el.readOnly;
   }
@@ -84,7 +78,7 @@ export function isTrackableNativeInput(el: Element | null): el is HTMLInputEleme
 }
 
 export function isTrackableContentEditable(el: Element | null): el is HTMLElement {
-  if (!(el instanceof HTMLElement)) return false;
+  if (!el || !el.instanceOf(HTMLElement)) return false;
   if (!el.isContentEditable) return false;
   // CodeMirror 6 handles its own caret tracking via ViewPlugin
   if (el.closest('.cm-editor')) return false;
@@ -97,21 +91,21 @@ export function getNativeInputCaretCoords(
   const rect = el.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return null;
 
-  const isTextarea = el instanceof HTMLTextAreaElement;
+  const isTextarea = el.instanceOf(HTMLTextAreaElement);
   const style = window.getComputedStyle(el);
   const mirror = getMirrorDiv();
 
+  const copiedStyles: Record<string, string> = {};
   for (const prop of MIRROR_STYLE_PROPS) {
-    mirror.style[prop] = style[prop];
+    copiedStyles[prop] = style[prop];
   }
-
-  mirror.style.whiteSpace = isTextarea ? 'pre-wrap' : 'pre';
-  mirror.style.wordWrap = isTextarea ? 'break-word' : 'normal';
-  mirror.style.overflow = 'hidden';
-  mirror.style.width = `${rect.width}px`;
+  copiedStyles.whiteSpace = isTextarea ? 'pre-wrap' : 'pre';
+  copiedStyles.overflowWrap = isTextarea ? 'break-word' : 'normal';
+  copiedStyles.width = `${rect.width}px`;
+  mirror.setCssStyles(copiedStyles);
 
   const rawValue = el.value;
-  const isPassword = el instanceof HTMLInputElement && el.type === 'password';
+  const isPassword = el.instanceOf(HTMLInputElement) && el.type === 'password';
   let selPos = rawValue.length;
   try {
     if (typeof el.selectionStart === 'number') {
@@ -124,9 +118,7 @@ export function getNativeInputCaretCoords(
   const before = isPassword ? '•'.repeat(selPos) : rawValue.slice(0, selPos);
   mirror.textContent = before;
 
-  const marker = document.createElement('span');
-  marker.textContent = '\u200b';
-  mirror.appendChild(marker);
+  const marker = mirror.createSpan({ text: '\u200b' });
 
   const markerLeft = marker.offsetLeft - el.scrollLeft;
   const markerTop = marker.offsetTop - el.scrollTop;

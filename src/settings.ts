@@ -135,7 +135,6 @@ export class RubberHoseSettingTab extends PluginSettingTab {
         slider
           .setLimits(0.45, 1.3, 0.05)
           .setValue(this.plugin.settings.penScale)
-          .setDynamicTooltip()
           .onChange(async (value) => {
             this.plugin.settings.penScale = value;
             await this.plugin.saveSettings();

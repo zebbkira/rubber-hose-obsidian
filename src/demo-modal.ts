@@ -112,12 +112,14 @@ export class RubberHosePlaygroundModal extends Modal {
       cls: 'rh-pill',
       text: this.plugin.settings.enableFilmOverlay ? '关闭老电影胶片' : '开启老电影胶片 (12fps)',
     });
-    filmBtn.addEventListener('click', async () => {
-      this.plugin.settings.enableFilmOverlay = !this.plugin.settings.enableFilmOverlay;
-      await this.plugin.saveSettings();
-      filmBtn.textContent = this.plugin.settings.enableFilmOverlay
-        ? '关闭老电影胶片'
-        : '开启老电影胶片 (12fps)';
+    filmBtn.addEventListener('click', () => {
+      void (async () => {
+        this.plugin.settings.enableFilmOverlay = !this.plugin.settings.enableFilmOverlay;
+        await this.plugin.saveSettings();
+        filmBtn.textContent = this.plugin.settings.enableFilmOverlay
+          ? '关闭老电影胶片'
+          : '开启老电影胶片 (12fps)';
+      })();
     });
 
     window.setTimeout(() => input.focus(), 80);

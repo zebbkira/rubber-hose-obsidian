@@ -81,18 +81,15 @@ export class ToasterNoticeOverlay {
   constructor(getSettings: () => RubberHoseSettings) {
     this.getSettings = getSettings;
 
-    this.wrap = document.createElement('div');
-    this.wrap.className = 'rubber-hose-toaster-wrap';
-    this.wrap.setAttribute('aria-hidden', 'true');
+    this.wrap = document.body.createDiv({
+      cls: 'rubber-hose-toaster-wrap',
+      attr: { 'aria-hidden': 'true' },
+    });
 
-    this.canvas = document.createElement('canvas');
-    this.canvas.className = 'rubber-hose-toaster-canvas';
+    this.canvas = this.wrap.createEl('canvas', { cls: 'rubber-hose-toaster-canvas' });
     const ctx = this.canvas.getContext('2d');
     if (!ctx) throw new Error('Rubber Hose UI: Failed to create toaster canvas context');
     this.ctx = ctx;
-
-    this.wrap.appendChild(this.canvas);
-    document.body.appendChild(this.wrap);
 
     this.wrap.addEventListener('click', () => this.hide());
     this.setupCanvasSize();
@@ -130,12 +127,15 @@ export class ToasterNoticeOverlay {
         ? preferTop
         : clamp(rect.bottom + 4, 40, window.innerHeight - ANCHOR_H - 12);
 
-    this.wrap.style.width = `${ANCHOR_W}px`;
-    this.wrap.style.height = `${ANCHOR_H}px`;
-    this.wrap.style.left = `${Math.round(left)}px`;
-    this.wrap.style.top = `${Math.round(top)}px`;
-    this.wrap.style.right = 'auto';
-    this.wrap.style.bottom = 'auto';
+    this.wrap.addClass('is-anchored');
+    this.wrap.setCssStyles({
+      width: `${ANCHOR_W}px`,
+      height: `${ANCHOR_H}px`,
+      left: `${Math.round(left)}px`,
+      top: `${Math.round(top)}px`,
+      right: 'auto',
+      bottom: 'auto',
+    });
 
     this.trigger(brief ?? condenseToastLabel(message));
   }
@@ -144,7 +144,7 @@ export class ToasterNoticeOverlay {
     if (!this.up) return;
     this.up = false;
     this.downAt = this.now;
-    this.wrap.classList.remove('is-active');
+    this.wrap.removeClass('is-active');
     this.ensureRunning();
   }
 
@@ -152,26 +152,29 @@ export class ToasterNoticeOverlay {
     this.observer?.disconnect();
     this.observer = null;
     if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
+      window.cancelAnimationFrame(this.rafId);
       this.rafId = 0;
     }
     this.wrap.remove();
   }
 
   private placeAtCorner(): void {
-    this.wrap.style.width = `${CORNER_W}px`;
-    this.wrap.style.height = `${CORNER_H}px`;
-    this.wrap.style.left = 'auto';
-    this.wrap.style.top = 'auto';
-    this.wrap.style.right = '16px';
-    this.wrap.style.bottom = '42px';
+    this.wrap.removeClass('is-anchored');
+    this.wrap.setCssStyles({
+      width: `${CORNER_W}px`,
+      height: `${CORNER_H}px`,
+      left: '',
+      top: '',
+      right: '',
+      bottom: '',
+    });
   }
 
   private trigger(label: string): void {
     [this.lines, this.fontSize] = setType(label, SW * 0.74, 23, 2, 11);
     this.at = this.now;
     this.up = true;
-    this.wrap.classList.add('is-active');
+    this.wrap.addClass('is-active');
     this.ensureRunning();
   }
 
@@ -190,7 +193,7 @@ export class ToasterNoticeOverlay {
 
       for (const m of mutations) {
         for (const node of Array.from(m.addedNodes)) {
-          if (!(node instanceof HTMLElement)) continue;
+          if (!node.instanceOf(HTMLElement)) continue;
           if (node.classList.contains('notice')) {
             queueMicrotask(() => {
               if (performance.now() - this.lastAnchoredMs < 450) return;
@@ -220,7 +223,7 @@ export class ToasterNoticeOverlay {
   private ensureRunning(): void {
     if (!this.rafId) {
       this.lastMs = -1;
-      this.rafId = requestAnimationFrame((ms) => this.tick(ms));
+      this.rafId = window.requestAnimationFrame((ms) => this.tick(ms));
     }
   }
 
@@ -342,6 +345,6 @@ export class ToasterNoticeOverlay {
 
     g.restore();
 
-    this.rafId = requestAnimationFrame((nextMs) => this.tick(nextMs));
+    this.rafId = window.requestAnimationFrame((nextMs) => this.tick(nextMs));
   }
 }

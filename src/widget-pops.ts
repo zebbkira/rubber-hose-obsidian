@@ -128,13 +128,13 @@ export class WidgetPopOverlay {
     this.getSettings = getSettings;
     this.onCopyButtonClick = onCopyButtonClick;
 
-    this.canvas = document.createElement('canvas');
-    this.canvas.className = 'rubber-hose-pop-canvas';
-    this.canvas.setAttribute('aria-hidden', 'true');
+    this.canvas = document.body.createEl('canvas', {
+      cls: 'rubber-hose-pop-canvas',
+      attr: { 'aria-hidden': 'true' },
+    });
     const ctx = this.canvas.getContext('2d');
     if (!ctx) throw new Error('Rubber Hose UI: Failed to create pop canvas context');
     this.ctx = ctx;
-    document.body.appendChild(this.canvas);
 
     this.boundResize = () => this.resize();
     this.boundPointerDown = (e: PointerEvent) => this.handlePointerDown(e);
@@ -164,7 +164,7 @@ export class WidgetPopOverlay {
 
   public destroy(): void {
     if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
+      window.cancelAnimationFrame(this.rafId);
       this.rafId = 0;
     }
     window.removeEventListener('resize', this.boundResize);
@@ -514,7 +514,7 @@ export class WidgetPopOverlay {
       const toggleEl = target.closest('.checkbox-container');
       if (toggleEl instanceof Element) {
         const rect = toggleEl.getBoundingClientRect();
-        requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
           if (!toggleEl.isConnected) return;
           this.spawnTogglePop(rect, toggleEl.classList.contains('is-enabled'));
         });
@@ -530,7 +530,7 @@ export class WidgetPopOverlay {
         if (hasModeIcon || /阅读|编辑|reading|editing|source/i.test(label)) {
           const rect = viewAction.getBoundingClientRect();
           const leafContent = viewAction.closest('.workspace-leaf-content');
-          requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
             // Lightbulb ON = Editing/Writing mode ("source"), OFF = Reading mode ("preview")
             const mode = leafContent?.getAttribute('data-mode');
             const isEditing = mode ? mode === 'source' : /阅读|reading/i.test(label);
@@ -609,15 +609,14 @@ export class WidgetPopOverlay {
     const h = window.innerHeight;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
-    this.canvas.style.width = `${w}px`;
-    this.canvas.style.height = `${h}px`;
+    this.canvas.setCssStyles({ width: `${w}px`, height: `${h}px` });
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   private ensureRunning(): void {
     if (!this.rafId) {
       this.lastMs = -1;
-      this.rafId = requestAnimationFrame((ms) => this.tick(ms));
+      this.rafId = window.requestAnimationFrame((ms) => this.tick(ms));
     }
   }
 
@@ -669,7 +668,7 @@ export class WidgetPopOverlay {
     }
 
     if (this.pops.length > 0 || this.trombone) {
-      this.rafId = requestAnimationFrame((nextMs) => this.tick(nextMs));
+      this.rafId = window.requestAnimationFrame((nextMs) => this.tick(nextMs));
     }
   }
 

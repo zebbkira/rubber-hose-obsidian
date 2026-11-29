@@ -15,27 +15,21 @@ export class FilmOverlay {
   private boundResize: () => void;
 
   constructor() {
-    this.container = document.createElement('div');
-    this.container.className = 'rubber-hose-film-layer';
-    this.container.setAttribute('aria-hidden', 'true');
+    this.container = createDiv({
+      cls: 'rubber-hose-film-layer',
+      attr: { 'aria-hidden': 'true' },
+    });
 
-    this.grainEl = document.createElement('div');
-    this.grainEl.className = 'rh-film-grain';
-
-    this.dustCanvas = document.createElement('canvas');
-    this.dustCanvas.className = 'rh-film-dust';
-
-    this.flickEl = document.createElement('div');
-    this.flickEl.className = 'rh-film-flick';
-
-    this.container.append(this.grainEl, this.dustCanvas, this.flickEl);
+    this.grainEl = this.container.createDiv({ cls: 'rh-film-grain' });
+    this.dustCanvas = this.container.createEl('canvas', { cls: 'rh-film-dust' });
+    this.flickEl = this.container.createDiv({ cls: 'rh-film-flick' });
 
     const ctx = this.dustCanvas.getContext('2d');
     if (!ctx) throw new Error('Rubber Hose UI: Failed to get film dust context');
     this.dg = ctx;
 
     // Pre-generate 220x220 warm grain tile (same algorithm as gallery/index.html)
-    const tile = document.createElement('canvas');
+    const tile = createEl('canvas');
     tile.width = 220;
     tile.height = 220;
     const tctx = tile.getContext('2d');
@@ -50,7 +44,7 @@ export class FilmOverlay {
         data[i + 3] = 255;
       }
       tctx.putImageData(imgData, 0, 0);
-      this.grainEl.style.backgroundImage = `url(${tile.toDataURL('image/png')})`;
+      this.grainEl.setCssStyles({ backgroundImage: `url(${tile.toDataURL('image/png')})` });
     }
 
     this.boundResize = () => this.resize();
@@ -65,7 +59,7 @@ export class FilmOverlay {
       this.resize();
       window.addEventListener('resize', this.boundResize);
       this.lastStep = -1;
-      this.rafId = requestAnimationFrame((ms) => this.tick(ms));
+      this.rafId = window.requestAnimationFrame((ms) => this.tick(ms));
     } else {
       this.stop();
     }
@@ -78,7 +72,7 @@ export class FilmOverlay {
   private stop(): void {
     this.active = false;
     if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
+      window.cancelAnimationFrame(this.rafId);
       this.rafId = 0;
     }
     window.removeEventListener('resize', this.boundResize);
@@ -92,11 +86,11 @@ export class FilmOverlay {
 
   private tick(ms: number): void {
     if (!this.active) return;
-    this.rafId = requestAnimationFrame((nextMs) => this.tick(nextMs));
+    this.rafId = window.requestAnimationFrame((nextMs) => this.tick(nextMs));
 
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       this.dg.clearRect(0, 0, this.dustCanvas.width, this.dustCanvas.height);
-      this.flickEl.style.opacity = '0';
+      this.flickEl.setCssStyles({ opacity: '0' });
       return;
     }
 
@@ -104,10 +98,12 @@ export class FilmOverlay {
     if (k === this.lastStep) return;
     this.lastStep = k;
 
-    this.grainEl.style.backgroundPosition = `${Math.floor(hash(k * 1.7) * 220)}px ${Math.floor(hash(k * 2.9) * 220)}px`;
-    this.flickEl.style.opacity = (
-      hash(k * 8.7) < 0.2 ? 0.02 + hash(k * 3.3) * 0.035 : 0
-    ).toFixed(3);
+    this.grainEl.setCssStyles({
+      backgroundPosition: `${Math.floor(hash(k * 1.7) * 220)}px ${Math.floor(hash(k * 2.9) * 220)}px`,
+    });
+    this.flickEl.setCssStyles({
+      opacity: (hash(k * 8.7) < 0.2 ? 0.02 + hash(k * 3.3) * 0.035 : 0).toFixed(3),
+    });
 
     const W = this.dustCanvas.width;
     const H = this.dustCanvas.height;

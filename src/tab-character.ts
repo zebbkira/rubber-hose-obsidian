@@ -46,14 +46,14 @@ export class TabCharacterOverlay {
   constructor(getSettings: () => RubberHoseSettings) {
     this.getSettings = getSettings;
 
-    this.canvas = document.createElement('canvas');
-    this.canvas.className = 'rubber-hose-tab-canvas';
-    this.canvas.setAttribute('aria-hidden', 'true');
+    this.canvas = document.body.createEl('canvas', {
+      cls: 'rubber-hose-tab-canvas',
+      attr: { 'aria-hidden': 'true' },
+    });
     const ctx = this.canvas.getContext('2d');
     if (!ctx) throw new Error('Rubber Hose UI: Failed to create tab character canvas');
     this.ctx = ctx;
 
-    document.body.appendChild(this.canvas);
     this.boundResize = () => this.resize();
     this.resize();
     window.addEventListener('resize', this.boundResize);
@@ -63,7 +63,7 @@ export class TabCharacterOverlay {
   }
 
   public notifyTabChange(): void {
-    requestAnimationFrame(() => this.syncActiveTab(true));
+    window.requestAnimationFrame(() => this.syncActiveTab(true));
   }
 
   public onSettingsChanged(): void {
@@ -78,7 +78,7 @@ export class TabCharacterOverlay {
 
   public destroy(): void {
     if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
+      window.cancelAnimationFrame(this.rafId);
       this.rafId = 0;
     }
     window.removeEventListener('resize', this.boundResize);
@@ -90,9 +90,9 @@ export class TabCharacterOverlay {
     const focused = document.querySelector(
       '.mod-root .workspace-tabs.mod-active .workspace-tab-header.is-active'
     );
-    if (focused instanceof HTMLElement) return focused;
+    if (focused?.instanceOf(HTMLElement)) return focused;
     const fallback = document.querySelector('.mod-root .workspace-tab-header.is-active');
-    return fallback instanceof HTMLElement ? fallback : null;
+    return fallback?.instanceOf(HTMLElement) ? fallback : null;
   }
 
   private snapshot(el: HTMLElement | null): TabSnapshot | null {
@@ -135,8 +135,7 @@ export class TabCharacterOverlay {
     const h = window.innerHeight;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
-    this.canvas.style.width = `${w}px`;
-    this.canvas.style.height = `${h}px`;
+    this.canvas.setCssStyles({ width: `${w}px`, height: `${h}px` });
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
@@ -147,7 +146,7 @@ export class TabCharacterOverlay {
   private ensureRunning(): void {
     if (!this.rafId) {
       this.lastMs = -1;
-      this.rafId = requestAnimationFrame((ms) => this.tick(ms));
+      this.rafId = window.requestAnimationFrame((ms) => this.tick(ms));
     }
   }
 
@@ -321,7 +320,7 @@ export class TabCharacterOverlay {
     g.restore();
 
     if (shouldBeVisible || this.alpha > 0.01) {
-      this.rafId = requestAnimationFrame((nextMs) => this.tick(nextMs));
+      this.rafId = window.requestAnimationFrame((nextMs) => this.tick(nextMs));
     }
   }
 }

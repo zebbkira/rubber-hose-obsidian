@@ -51,14 +51,13 @@ export class PenOverlay {
     this.getSettings = getSettings;
     this.isThemeActive = isThemeActive;
 
-    this.canvas = document.createElement('canvas');
-    this.canvas.className = 'rubber-hose-pen-canvas';
-    this.canvas.setAttribute('aria-hidden', 'true');
+    this.canvas = document.body.createEl('canvas', {
+      cls: 'rubber-hose-pen-canvas',
+      attr: { 'aria-hidden': 'true' },
+    });
     const ctx = this.canvas.getContext('2d');
     if (!ctx) throw new Error('Rubber Hose UI: Failed to get 2D canvas context');
     this.ctx = ctx;
-
-    document.body.appendChild(this.canvas);
 
     this.mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     this.reducedMotion = !!this.mq && this.mq.matches;
@@ -84,14 +83,14 @@ export class PenOverlay {
     document.addEventListener('scroll', this.boundScroll, true);
     this.mq?.addEventListener?.('change', this.boundMqChange);
 
-    if (document.activeElement instanceof HTMLElement) {
+    if (document.activeElement?.instanceOf(HTMLElement)) {
       this.attachElement(document.activeElement);
     }
   }
 
   public destroy(): void {
     if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
+      window.cancelAnimationFrame(this.rafId);
       this.rafId = 0;
     }
     window.removeEventListener('resize', this.boundResize);
@@ -286,8 +285,7 @@ export class PenOverlay {
     const h = window.innerHeight;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
-    this.canvas.style.width = `${w}px`;
-    this.canvas.style.height = `${h}px`;
+    this.canvas.setCssStyles({ width: `${w}px`, height: `${h}px` });
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
@@ -298,7 +296,7 @@ export class PenOverlay {
   private ensureRunning(): void {
     if (!this.rafId) {
       this.lastMs = -1;
-      this.rafId = requestAnimationFrame((ms) => this.tick(ms));
+      this.rafId = window.requestAnimationFrame((ms) => this.tick(ms));
     }
   }
 
@@ -368,7 +366,7 @@ export class PenOverlay {
 
     const needsNextFrame = hasTarget || this.alpha > 0.01 || this.splashes.length > 0;
     if (needsNextFrame) {
-      this.rafId = requestAnimationFrame((nextMs) => this.tick(nextMs));
+      this.rafId = window.requestAnimationFrame((nextMs) => this.tick(nextMs));
     }
   }
 }

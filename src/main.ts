@@ -27,7 +27,6 @@ export default class RubberHosePlugin extends Plugin {
   private readingThermoOverlay!: ReadingThermoOverlay;
   private tabCharacterOverlay!: TabCharacterOverlay;
   private filmOverlay!: FilmOverlay;
-  private paperStyleEl: HTMLStyleElement | null = null;
   private leafModes = new WeakMap<HTMLElement, string>();
 
   async onload(): Promise<void> {
@@ -120,9 +119,9 @@ export default class RubberHosePlugin extends Plugin {
         private scheduleSync(typed: boolean): void {
           if (this.rafSync) {
             if (!typed) return;
-            cancelAnimationFrame(this.rafSync);
+            window.cancelAnimationFrame(this.rafSync);
           }
-          this.rafSync = requestAnimationFrame(() => {
+          this.rafSync = window.requestAnimationFrame(() => {
             this.rafSync = 0;
             this.syncCaret(typed);
           });
@@ -205,7 +204,7 @@ export default class RubberHosePlugin extends Plugin {
         }
 
         destroy(): void {
-          if (this.rafSync) cancelAnimationFrame(this.rafSync);
+          if (this.rafSync) window.cancelAnimationFrame(this.rafSync);
           this.view.scrollDOM.removeEventListener('scroll', this.boundScroll);
         }
       }
@@ -262,8 +261,7 @@ export default class RubberHosePlugin extends Plugin {
     this.readingThermoOverlay?.destroy();
     this.tabCharacterOverlay?.destroy();
     this.filmOverlay?.destroy();
-    this.paperStyleEl?.remove();
-    this.paperStyleEl = null;
+    document.body.setCssProps({ '--rh-plugin-paper-img': '' });
     document.body.classList.remove(
       'rubber-hose-theme',
       'rubber-hose-paper',
@@ -313,7 +311,9 @@ export default class RubberHosePlugin extends Plugin {
   }
 
   async loadSettings(): Promise<void> {
-    const loaded = (await this.loadData()) || {};
+    const raw: unknown = await this.loadData();
+    const loaded: Partial<RubberHoseSettings> & { enableVintageSkin?: boolean } =
+      raw && typeof raw === 'object' ? (raw as Partial<RubberHoseSettings> & { enableVintageSkin?: boolean }) : {};
     if (typeof loaded.enableVintageSkin === 'boolean' && loaded.enableFallbackSkin === undefined) {
       loaded.enableFallbackSkin = loaded.enableVintageSkin;
     }
@@ -329,10 +329,9 @@ export default class RubberHosePlugin extends Plugin {
   }
 
   private injectPaperTextureVar(): void {
-    this.paperStyleEl = document.createElement('style');
-    this.paperStyleEl.id = 'rubber-hose-paper-var';
-    this.paperStyleEl.textContent = `:root { --rh-plugin-paper-img: url("${PAPER_DATA_URI}"); }`;
-    document.head.appendChild(this.paperStyleEl);
+    document.body.setCssProps({
+      '--rh-plugin-paper-img': `url("${PAPER_DATA_URI}")`,
+    });
   }
 
   private applyAppearance(): void {
