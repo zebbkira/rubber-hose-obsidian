@@ -31,32 +31,37 @@
 }
 
 /* ---------- Overlay Canvases ---------- */
-.rubber-hose-pen-canvas {
+.rubber-hose-pen-canvas,
+.rubber-hose-pop-canvas {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100vw;
   height: 100vh;
   pointer-events: none;
+}
+
+.rubber-hose-pen-canvas {
   z-index: 9999;
 }
 
 .rubber-hose-pop-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
   z-index: 9997;
 }
 
 /* Living Tabs canvas sits above workspace headers (z<25) but cleanly BELOW modals/menus (z>=30) */
 .rubber-hose-tab-canvas {
   position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
+  top: 0;
+  left: 0;
+  width: 260px;
+  height: 140px;
   pointer-events: none;
   z-index: 25;
+}
+
+.rubber-hose-canvas-idle {
+  display: none;
 }
 
 /* ---------- Toaster Notification Character (corner or anchored near Copy button) ---------- */

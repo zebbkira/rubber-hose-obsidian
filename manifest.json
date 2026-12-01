@@ -1,7 +1,7 @@
 {
   "id": "rubber-hose-ui",
   "name": "Rubber Hose UI",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "minAppVersion": "1.5.0",
   "description": "1930s rubber-hose cartoon animations for everyday Markdown: hopping fountain-pen caret, text-selection trombone word counter, toaster notices, reading thermometer, living tabs, and tactile pops.",
   "author": "leming",

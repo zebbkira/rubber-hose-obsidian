@@ -47,7 +47,7 @@ export class TabCharacterOverlay {
     this.getSettings = getSettings;
 
     this.canvas = document.body.createEl('canvas', {
-      cls: 'rubber-hose-tab-canvas',
+      cls: 'rubber-hose-tab-canvas rubber-hose-canvas-idle',
       attr: { 'aria-hidden': 'true' },
     });
     const ctx = this.canvas.getContext('2d');
@@ -129,18 +129,26 @@ export class TabCharacterOverlay {
     this.ensureRunning();
   }
 
+  private boxLeft = 0;
+  private boxW = 260;
+  private boxH = 140;
+
   private resize(): void {
     const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    this.canvas.width = Math.round(w * dpr);
-    this.canvas.height = Math.round(h * dpr);
-    this.canvas.setCssStyles({ width: `${w}px`, height: `${h}px` });
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.canvas.width = Math.round(this.boxW * dpr);
+    this.canvas.height = Math.round(this.boxH * dpr);
+    this.canvas.setCssStyles({
+      left: `${this.boxLeft}px`,
+      top: '0px',
+      width: `${this.boxW}px`,
+      height: `${this.boxH}px`,
+    });
+    this.ctx.setTransform(dpr, 0, 0, dpr, -this.boxLeft * dpr, 0);
   }
 
   private clearCanvas(): void {
-    this.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    this.ctx.clearRect(this.boxLeft, 0, this.boxW, this.boxH);
+    this.canvas.addClass('rubber-hose-canvas-idle');
   }
 
   private ensureRunning(): void {
@@ -184,14 +192,26 @@ export class TabCharacterOverlay {
       ? Math.min(1, this.alpha + dt * 8)
       : Math.max(0, this.alpha - dt * 5);
 
-    const g = this.ctx;
-    const dpr = this.canvas.width / Math.max(1, window.innerWidth);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
     if (this.alpha <= 0.01 || !activeSnap) {
+      this.clearCanvas();
       return; // Sleep when not visible!
     }
+
+    // Position the compact 260x140 canvas ONLY over the active tab so the rest of the
+    // top bar remains 100% uncovered for native Electron window dragging!
+    const nextLeft = Math.round(
+      clamp(activeSnap.cx - this.boxW / 2, 0, Math.max(0, window.innerWidth - this.boxW))
+    );
+    if (nextLeft !== this.boxLeft) {
+      this.boxLeft = nextLeft;
+      this.canvas.setCssStyles({ left: `${this.boxLeft}px` });
+    }
+    this.canvas.removeClass('rubber-hose-canvas-idle');
+
+    const g = this.ctx;
+    const dpr = this.canvas.width / Math.max(1, this.boxW);
+    g.setTransform(dpr, 0, 0, dpr, -this.boxLeft * dpr, 0);
+    g.clearRect(this.boxLeft, 0, this.boxW, this.boxH);
 
     const calm = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const k = sinceSwitch * FPS;

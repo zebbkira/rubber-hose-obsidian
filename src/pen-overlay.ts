@@ -24,6 +24,7 @@ export class PenOverlay {
   private rafId = 0;
   private lastMs = -1;
   private now = 0;
+  private topOffset = 0;
 
   private activeSource: ActiveSource = 'none';
   private activeEl: HTMLElement | null = null;
@@ -52,7 +53,7 @@ export class PenOverlay {
     this.isThemeActive = isThemeActive;
 
     this.canvas = document.body.createEl('canvas', {
-      cls: 'rubber-hose-pen-canvas',
+      cls: 'rubber-hose-pen-canvas rubber-hose-canvas-idle',
       attr: { 'aria-hidden': 'true' },
     });
     const ctx = this.canvas.getContext('2d');
@@ -282,15 +283,21 @@ export class PenOverlay {
   private resize(): void {
     const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
     const w = window.innerWidth;
-    const h = window.innerHeight;
+    const h = Math.max(1, window.innerHeight - this.topOffset);
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
-    this.canvas.setCssStyles({ width: `${w}px`, height: `${h}px` });
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.canvas.setCssStyles({
+      top: `${this.topOffset}px`,
+      width: `${w}px`,
+      height: `${h}px`,
+    });
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, -this.topOffset * dpr);
   }
 
   private clearCanvas(): void {
-    this.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, -this.topOffset * dpr);
+    this.ctx.clearRect(0, this.topOffset, window.innerWidth, window.innerHeight);
   }
 
   private ensureRunning(): void {
@@ -335,9 +342,16 @@ export class PenOverlay {
       this.splashes = this.splashes.filter((sp) => this.now - sp.time < 0.45);
     }
 
-    this.clearCanvas();
-
     if (this.alpha > 0.01 && this.x !== null && this.y !== null) {
+      // Keep the top 48px window drag region uncovered whenever typing in the main note body
+      const nextTop = this.y > 105 ? 48 : 0;
+      if (nextTop !== this.topOffset) {
+        this.topOffset = nextTop;
+        this.resize();
+      }
+      this.canvas.removeClass('rubber-hose-canvas-idle');
+      this.clearCanvas();
+
       const darkFallback =
         document.body.classList.contains('theme-dark') &&
         (this.isThemeActive() || !settings.enableFallbackSkin);
@@ -362,6 +376,9 @@ export class PenOverlay {
           darkFallback,
         }
       );
+    } else {
+      this.clearCanvas();
+      this.canvas.addClass('rubber-hose-canvas-idle');
     }
 
     const needsNextFrame = hasTarget || this.alpha > 0.01 || this.splashes.length > 0;

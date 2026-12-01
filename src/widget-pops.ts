@@ -129,7 +129,7 @@ export class WidgetPopOverlay {
     this.onCopyButtonClick = onCopyButtonClick;
 
     this.canvas = document.body.createEl('canvas', {
-      cls: 'rubber-hose-pop-canvas',
+      cls: 'rubber-hose-pop-canvas rubber-hose-canvas-idle',
       attr: { 'aria-hidden': 'true' },
     });
     const ctx = this.canvas.getContext('2d');
@@ -605,15 +605,17 @@ export class WidgetPopOverlay {
 
   private resize(): void {
     const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+    const topOffset = 38;
     const w = window.innerWidth;
-    const h = window.innerHeight;
+    const h = Math.max(1, window.innerHeight - topOffset);
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
-    this.canvas.setCssStyles({ width: `${w}px`, height: `${h}px` });
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.canvas.setCssStyles({ top: `${topOffset}px`, width: `${w}px`, height: `${h}px` });
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, -topOffset * dpr);
   }
 
   private ensureRunning(): void {
+    this.canvas.removeClass('rubber-hose-canvas-idle');
     if (!this.rafId) {
       this.lastMs = -1;
       this.rafId = window.requestAnimationFrame((ms) => this.tick(ms));
@@ -629,9 +631,10 @@ export class WidgetPopOverlay {
 
     const calm = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const g = this.ctx;
+    const topOffset = 38;
     const dpr = this.canvas.width / Math.max(1, window.innerWidth);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    g.setTransform(dpr, 0, 0, dpr, 0, -topOffset * dpr);
+    g.clearRect(0, topOffset, window.innerWidth, window.innerHeight);
     g.lineJoin = 'round';
     g.lineCap = 'round';
     g.imageSmoothingQuality = 'high';
@@ -669,6 +672,8 @@ export class WidgetPopOverlay {
 
     if (this.pops.length > 0 || this.trombone) {
       this.rafId = window.requestAnimationFrame((nextMs) => this.tick(nextMs));
+    } else {
+      this.canvas.addClass('rubber-hose-canvas-idle');
     }
   }
 
