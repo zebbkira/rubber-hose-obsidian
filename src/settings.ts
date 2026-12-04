@@ -17,6 +17,7 @@ export interface RubberHoseSettings {
   readingThermoAlwaysShow: boolean;
   enableLivingTabs: boolean;
   livingTabsAlwaysKick: boolean;
+  tabCharacterStyle: 'tv' | 'classic';
   enableSliderPops: boolean;
   enableSelectionTrombone: boolean;
   enableFallbackSkin: boolean;
@@ -41,6 +42,7 @@ export const DEFAULT_SETTINGS: RubberHoseSettings = {
   readingThermoAlwaysShow: false,
   enableLivingTabs: true,
   livingTabsAlwaysKick: true,
+  tabCharacterStyle: 'tv',
   enableSliderPops: true,
   enableSelectionTrombone: true,
   enableFallbackSkin: true,
@@ -201,6 +203,20 @@ export class RubberHoseSettingTab extends PluginSettingTab {
           this.plugin.settings.enableLivingTabs = value;
           await this.plugin.saveSettings();
         })
+      );
+
+    new Setting(containerEl)
+      .setName('标签页卡通造型')
+      .setDesc('「复古电视机」会把当前标签变成带兔耳朵天线、旋钮与 CRT 屏幕的播映小电视；也可随时切回「经典笑脸头」。')
+      .addDropdown((dd) =>
+        dd
+          .addOption('tv', '📺 复古电视机 (Retro TV)')
+          .addOption('classic', '🙂 经典笑脸头 (Classic)')
+          .setValue(this.plugin.settings.tabCharacterStyle)
+          .onChange(async (value) => {
+            this.plugin.settings.tabCharacterStyle = value === 'classic' ? 'classic' : 'tv';
+            await this.plugin.saveSettings();
+          })
       );
 
     new Setting(containerEl)

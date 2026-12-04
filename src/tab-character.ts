@@ -5,6 +5,7 @@
 // Ported from finktheartist/rubber-hose-ui/tabs/tabs.js (MIT License).
 import {
   FPS,
+  INK,
   arm,
   beat,
   burst,
@@ -130,7 +131,7 @@ export class TabCharacterOverlay {
   }
 
   private boxLeft = 0;
-  private boxW = 260;
+  private boxW = 300;
   private boxH = 140;
 
   private resize(): void {
@@ -222,28 +223,7 @@ export class TabCharacterOverlay {
 
     const railY = activeSnap.bottom + 2;
     const cx = activeSnap.cx;
-    const tabImg = getArt('tab-0');
-    const headReady = isImageReady(tabImg) && activeSnap.top >= 14;
-
-    // Pre-compute the smiling head dome geometry so arms, head & legs form ONE cohesive
-    // compact 1930s character (proportional to the original <hose-tabs> even on wide Chinese titles!)
-    // In tab-0.webp, the horizontal shoulder border sits at y ≈ 0.345 * nh, while the smiling
-    // red tongue dips slightly below it down to y ≈ 0.49 * nh.
-    const sx = headReady ? tabImg.naturalWidth * 0.165 : 0;
-    const sw = headReady ? tabImg.naturalWidth * 0.67 : 280;
-    const sh = headReady ? tabImg.naturalHeight * 0.49 : 161;
-    const shoulderRatio = 0.345 / 0.49; // ~0.704 of crop height sits ABOVE the tab's top ink border
-
-    const baseHeadAbove = Math.min(21, Math.max(15, activeSnap.top - 4));
-    const headAbove = baseHeadAbove * (1 + 0.13 * popBounce + 0.025 * bob);
-    const drawH = headAbove / shoulderRatio;
-    const drawW = Math.min(activeSnap.width * 0.68, drawH * (sw / sh));
-    const finalDrawH = drawW / (sw / sh);
-    const finalHeadAbove = finalDrawH * shoulderRatio;
-    const headY = Math.max(2, activeSnap.top + 1.2 - finalHeadAbove);
-    const headX = cx - drawW / 2;
-
-    const legSpread = Math.min(15, Math.max(9, drawW * 0.28));
+    const isTv = s.tabCharacterStyle !== 'classic';
 
     g.save();
     g.globalAlpha = this.alpha;
@@ -251,59 +231,13 @@ export class TabCharacterOverlay {
     g.lineCap = 'round';
     g.imageSmoothingQuality = 'high';
 
-    // 1. Kicking rubber-hose legs & cream shoes directly beneath the head & shoulders!
-    const leftKick = Math.max(0, kick);
-    const rightKick = Math.max(0, -kick);
-    leg(
-      g,
-      cx - legSpread,
-      railY - 1,
-      cx - legSpread - 6 - leftKick * 8,
-      railY + 23 - leftKick * 6,
-      -3,
-      { dir: -1, w: 22, rot: leftKick * 0.48, lw: 4.4 }
-    );
-    leg(
-      g,
-      cx + legSpread,
-      railY - 1,
-      cx + legSpread + 6 + rightKick * 8,
-      railY + 23 - rightKick * 6,
-      3,
-      { dir: 1, w: 22, rot: rightKick * 0.48, lw: 4.4 }
-    );
-
-    // 2. Pumping rubber-hose arms sprouting RIGHT from the head's left/right shoulder crooks
-    //    (matching original <hose-tabs>, NOT stretched 200px apart at the outer tab edges!)
-    const shoulderOffset = Math.min(activeSnap.width * 0.44, drawW * 0.42);
-    const shY = activeSnap.top + 2;
-    const fistY = Math.max(16, activeSnap.top - 9 - bob * 2.2 + (1 - up) * 14);
-    const handReach = shoulderOffset + 23;
-    const leftHandX = Math.max(16, cx - handReach);
-    const rightHandX = Math.min(window.innerWidth - 16, cx + handReach);
-
-    arm(g, 'fist', cx - shoulderOffset, shY, leftHandX, fistY, -7, {
-      w: 18,
-      lw: 4.0,
-      turn: 0.26,
-    });
-    arm(g, 'fist', cx + shoulderOffset, shY, rightHandX, fistY, 7, {
-      w: 18,
-      lw: 4.0,
-      turn: -0.26,
-    });
-
-    // 3. The smiling cartoon head dome from tab-0.webp aligned pixel-for-pixel onto the tab's top ink border!
-    if (headReady) {
-      const isDark = document.body.classList.contains('theme-dark');
-      // Erase only the CSS horizontal border directly underneath the neck so head & body fuse seamlessly
-      g.fillStyle = isDark ? '#2d231b' : '#f8d692';
-      g.fillRect(cx - drawW * 0.34, activeSnap.top - 1, drawW * 0.68, 5);
-
-      g.drawImage(tabImg, sx, 0, sw, sh, headX, headY, drawW, finalDrawH);
+    if (isTv) {
+      this.drawRetroTvTab(g, activeSnap, t, sinceSwitch, k, up, popBounce, bob, kick, calm, railY, cx);
+    } else {
+      this.drawClassicHeadTab(g, activeSnap, t, sinceSwitch, k, up, popBounce, bob, kick, calm, railY, cx);
     }
 
-    // 3. Cartoon puffs & POP! burst on tab switch (ported directly from tabs.js)
+    // Cartoon puffs & POP! burst on tab switch (shared by TV & Classic modes)
     if (!calm && sinceSwitch >= 0 && sinceSwitch < 0.9) {
       burst(g, getArt('puff'), cx, railY, (k - 1) / 10, 2, {
         r0: 20,
@@ -341,6 +275,168 @@ export class TabCharacterOverlay {
 
     if (shouldBeVisible || this.alpha > 0.01) {
       this.rafId = window.requestAnimationFrame((nextMs) => this.tick(nextMs));
+    }
+  }
+
+  private drawRetroTvTab(
+    g: CanvasRenderingContext2D,
+    activeSnap: TabSnapshot,
+    t: number,
+    sinceSwitch: number,
+    _k: number,
+    _up: number,
+    popBounce: number,
+    bob: number,
+    _kick: number,
+    calm: boolean,
+    _railY: number,
+    cx: number
+  ): void {
+    // Pure 1930s Retro TV silhouette — no arms or legs! Just bouncy rabbit-ear antennas & signal waves!
+    if (activeSnap.top < 14) return;
+
+    const baseY = activeSnap.top + 1;
+    const sway = calm ? 0 : Math.sin(t * Math.PI * 2.1) * 2.4;
+    const spring = calm ? 0 : popBounce * 5;
+    const earTopY = Math.max(5, baseY - 21 - bob * 1.4 - spring * 0.6);
+
+    const leftTipX = cx - 22 + sway - spring;
+    const leftTipY = earTopY + Math.max(0, -sway * 0.35);
+    const rightTipX = cx + 22 + sway + spring;
+    const rightTipY = earTopY + Math.max(0, sway * 0.35);
+
+    // Antenna rods: thick ink outline + warm cream/brass core
+    for (const [tx, ty] of [
+      [leftTipX, leftTipY],
+      [rightTipX, rightTipY],
+    ] as const) {
+      g.beginPath();
+      g.moveTo(cx, baseY - 2);
+      g.quadraticCurveTo((cx + tx) / 2, (baseY + ty) / 2 + 2, tx, ty);
+      g.strokeStyle = INK;
+      g.lineWidth = 4.6;
+      g.stroke();
+      g.strokeStyle = '#fff3d6';
+      g.lineWidth = 1.8;
+      g.stroke();
+
+      // Retro ball tip on each antenna
+      g.beginPath();
+      g.arc(tx, ty, 3.8, 0, Math.PI * 2);
+      g.fillStyle = '#e4472c';
+      g.fill();
+      g.strokeStyle = INK;
+      g.lineWidth = 1.9;
+      g.stroke();
+    }
+
+    // Rounded antenna dome base docked onto the top edge of the TV cabinet
+    g.beginPath();
+    g.ellipse(cx, baseY, 13, 6, 0, Math.PI, Math.PI * 2);
+    g.closePath();
+    g.fillStyle = '#7d9fae';
+    g.fill();
+    g.strokeStyle = INK;
+    g.lineWidth = 2.2;
+    g.stroke();
+
+    // Broadcast signal waves (( )) pulsing on channel switch!
+    if (!calm && sinceSwitch >= 0 && sinceSwitch < 1.1) {
+      const waveP = clamp(sinceSwitch / 0.85);
+      g.save();
+      g.strokeStyle = '#e4472c';
+      g.lineWidth = 1.9;
+      g.globalAlpha = this.alpha * (1 - waveP);
+      for (const r of [7 + waveP * 8, 12 + waveP * 11]) {
+        g.beginPath();
+        g.arc(leftTipX - 1, leftTipY, r, Math.PI * 0.85, Math.PI * 1.35);
+        g.stroke();
+        g.beginPath();
+        g.arc(rightTipX + 1, rightTipY, r, -Math.PI * 0.35, Math.PI * 0.15);
+        g.stroke();
+      }
+      g.restore();
+    }
+  }
+
+  private drawClassicHeadTab(
+    g: CanvasRenderingContext2D,
+    activeSnap: TabSnapshot,
+    t: number,
+    _sinceSwitch: number,
+    _k: number,
+    up: number,
+    popBounce: number,
+    bob: number,
+    kick: number,
+    calm: boolean,
+    railY: number,
+    cx: number
+  ): void {
+    const tabImg = getArt('tab-0');
+    const headReady = isImageReady(tabImg) && activeSnap.top >= 14;
+
+    const sx = headReady ? tabImg.naturalWidth * 0.165 : 0;
+    const sw = headReady ? tabImg.naturalWidth * 0.67 : 280;
+    const sh = headReady ? tabImg.naturalHeight * 0.49 : 161;
+    const shoulderRatio = 0.345 / 0.49;
+
+    const baseHeadAbove = Math.min(21, Math.max(15, activeSnap.top - 4));
+    const headAbove = baseHeadAbove * (1 + 0.13 * popBounce + 0.025 * bob);
+    const drawH = headAbove / shoulderRatio;
+    const drawW = Math.min(activeSnap.width * 0.68, drawH * (sw / sh));
+    const finalDrawH = drawW / (sw / sh);
+    const finalHeadAbove = finalDrawH * shoulderRatio;
+    const headY = Math.max(2, activeSnap.top + 1.2 - finalHeadAbove);
+    const headX = cx - drawW / 2;
+
+    const legSpread = Math.min(15, Math.max(9, drawW * 0.28));
+
+    const leftKick = Math.max(0, kick);
+    const rightKick = Math.max(0, -kick);
+    leg(
+      g,
+      cx - legSpread,
+      railY - 1,
+      cx - legSpread - 6 - leftKick * 8,
+      railY + 23 - leftKick * 6,
+      -3,
+      { dir: -1, w: 22, rot: leftKick * 0.48, lw: 4.4 }
+    );
+    leg(
+      g,
+      cx + legSpread,
+      railY - 1,
+      cx + legSpread + 6 + rightKick * 8,
+      railY + 23 - rightKick * 6,
+      3,
+      { dir: 1, w: 22, rot: rightKick * 0.48, lw: 4.4 }
+    );
+
+    const shoulderOffset = Math.min(activeSnap.width * 0.44, drawW * 0.42);
+    const shY = activeSnap.top + 2;
+    const fistY = Math.max(16, activeSnap.top - 9 - bob * 2.2 + (1 - up) * 14);
+    const handReach = shoulderOffset + 23;
+    const leftHandX = Math.max(16, cx - handReach);
+    const rightHandX = Math.min(window.innerWidth - 16, cx + handReach);
+
+    arm(g, 'fist', cx - shoulderOffset, shY, leftHandX, fistY, -7, {
+      w: 18,
+      lw: 4.0,
+      turn: 0.26,
+    });
+    arm(g, 'fist', cx + shoulderOffset, shY, rightHandX, fistY, 7, {
+      w: 18,
+      lw: 4.0,
+      turn: -0.26,
+    });
+
+    if (headReady) {
+      const isDark = document.body.classList.contains('theme-dark');
+      g.fillStyle = isDark ? '#2d231b' : '#f8d692';
+      g.fillRect(cx - drawW * 0.34, activeSnap.top - 1, drawW * 0.68, 5);
+
+      g.drawImage(tabImg, sx, 0, sw, sh, headX, headY, drawW, finalDrawH);
     }
   }
 }

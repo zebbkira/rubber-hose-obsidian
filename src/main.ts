@@ -267,7 +267,8 @@ export default class RubberHosePlugin extends Plugin {
     document.body.classList.remove(
       'rubber-hose-theme',
       'rubber-hose-paper',
-      'rubber-hose-hand-body'
+      'rubber-hose-hand-body',
+      'rh-tab-classic'
     );
   }
 
@@ -346,6 +347,10 @@ export default class RubberHosePlugin extends Plugin {
     document.body.classList.toggle(
       'rubber-hose-hand-body',
       useFallback && this.settings.useHandFontInBody
+    );
+    document.body.classList.toggle(
+      'rh-tab-classic',
+      this.settings.tabCharacterStyle === 'classic'
     );
     this.filmOverlay?.setEnabled(this.settings.enableFilmOverlay);
   }
